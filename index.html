@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pengu — Coming Soon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ice: #d6f0f5;
+      --sky: #a8dce8;
+      --deep: #0b2a3a;
+      --midnight: #071822;
+      --snow: #f0f8fb;
+      --accent: #f0c050;
+      --orange: #e8752a;
+      --teal: #1a8fa0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--midnight);
+      color: var(--snow);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ─── AURORA BACKGROUND ─────────────────────────────── */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora::before,
+    .aurora::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+    }
+    .aurora::before {
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse, #1ac8e0, transparent 70%);
+      top: -100px; left: -150px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    .aurora::after {
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, #3de8b0, transparent 70%);
+      bottom: -80px; right: -120px;
+      animation: drift2 15s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 {
+      from { transform: translate(0,0) rotate(-5deg); }
+      to   { transform: translate(80px, 60px) rotate(8deg); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0,0) rotate(3deg); }
+      to   { transform: translate(-60px, -40px) rotate(-10deg); }
+    }
+
+    /* ─── STARS ─────────────────────────────────────────── */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      from { opacity: 0; }
+      to   { opacity: var(--o); }
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    /* ─── BADGE ──────────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.8s 0.2s both;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.6); }
+    }
+
+    /* ─── PENGUIN SVG ────────────────────────────────────── */
+    .penguin-wrap {
+      position: relative;
+      margin-bottom: 2rem;
+      animation: floatUp 0.9s 0.4s both;
+    }
+    .penguin-svg {
+      width: 180px;
+      filter: drop-shadow(0 20px 40px rgba(26,200,224,0.25));
+      animation: sway 4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50%       { transform: rotate(3deg); }
+    }
+    .shadow-ellipse {
+      width: 100px;
+      height: 14px;
+      background: radial-gradient(ellipse, rgba(26,200,224,0.3), transparent 70%);
+      border-radius: 50%;
+      margin: 0 auto;
+      animation: shadow-pulse 4s ease-in-out infinite;
+    }
+    @keyframes shadow-pulse {
+      0%, 100% { transform: scaleX(0.8); opacity: 0.5; }
+      50%       { transform: scaleX(1.1); opacity: 1; }
+    }
+
+    /* ─── HERO TEXT ──────────────────────────────────────── */
+    .hero-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(4rem, 14vw, 9rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      text-align: center;
+      background: linear-gradient(135deg, #fff 0%, var(--sky) 50%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.2rem;
+      animation: fadeUp 0.9s 0.6s both;
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .hero-sub {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+      max-width: 380px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.9s 0.8s both;
+    }
+
+    /* ─── COUNTDOWN ──────────────────────────────────────── */
+    .countdown {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+      animation: fadeUp 0.9s 1s both;
+    }
+    .countdown-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .countdown-num {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 700;
+      color: var(--snow);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      width: clamp(64px, 14vw, 84px);
+      height: clamp(64px, 14vw, 84px);
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      transition: background 0.3s;
+    }
+    .countdown-num:hover {
+      background: rgba(26,200,224,0.12);
+    }
+    .countdown-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ─── EMAIL FORM ─────────────────────────────────────── */
+    .form-wrap {
+      display: flex;
+      gap: 0;
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.9s 1.1s both;
+      margin-bottom: 4rem;
+    }
+    .email-input {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      padding: 0.85rem 1.1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--snow);
+      outline: none;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .email-input::placeholder { color: rgba(255,255,255,0.25); }
+    .email-input:focus {
+      border-color: rgba(26,200,224,0.5);
+      background: rgba(26,200,224,0.06);
+    }
+    .email-btn {
+      background: var(--accent);
+      color: var(--midnight);
+      border: none;
+      border-radius: 0 12px 12px 0;
+      padding: 0.85rem 1.4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .email-btn:hover {
+      background: #f8d070;
+      transform: translateX(2px);
+    }
+    .email-btn:active { transform: translateX(0); }
+
+    /* ─── DIVIDER ROW ────────────────────────────────────── */
+    .divider-row {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 4rem;
+      animation: fadeUp 0.9s 1.2s both;
+    }
+    .divider-line { flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+    .divider-text {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ─── FEATURE CARDS ──────────────────────────────────── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 5rem;
+      animation: fadeUp 0.9s 1.3s both;
+    }
+    @media (max-width: 560px) {
+      .features { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 1.4rem 1.2rem;
+      transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    }
+    .card:hover {
+      background: rgba(26,200,224,0.07);
+      border-color: rgba(26,200,224,0.25);
+      transform: translateY(-4px);
+    }
+    .card-icon { font-size: 1.6rem; margin-bottom: 0.7rem; }
+    .card-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--snow);
+    }
+    .card-desc {
+      font-size: 0.7rem;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.35);
+    }
+
+    /* ─── PENGUIN PARADE ─────────────────────────────────── */
+    .parade-track {
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: 4rem;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+              mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+    }
+    .parade {
+      display: flex;
+      gap: 1.5rem;
+      animation: march 20s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes march {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .mini-penguin {
+      font-size: 2.2rem;
+      display: inline-block;
+      animation: waddle 0.6s ease-in-out infinite alternate;
+    }
+    .mini-penguin:nth-child(even) { animation-direction: alternate-reverse; }
+    @keyframes waddle {
+      from { transform: rotate(-10deg) translateY(0); }
+      to   { transform: rotate(10deg) translateY(-4px); }
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.15);
+      text-align: center;
+      animation: fadeUp 0.9s 1.5s both;
+    }
+    footer span { color: rgba(255,255,255,0.3); }
+
+    /* ─── KEYFRAME UTILS ─────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(32px) scale(0.9); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ─── SUCCESS STATE ──────────────────────────────────── */
+    .success-msg {
+      display: none;
+      font-size: 0.75rem;
+      color: #3de8b0;
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin-top: 0.8rem;
+    }
+    .success-msg.show { display: block; animation: fadeUp 0.5s both; }
+  </style>
+</head>
+<body>
+
+<!-- Aurora + Stars -->
+<div class="aurora"></div>
+<div class="stars" id="stars"></div>
+
+<div class="page">
+
+  <!-- Badge -->
+  <div class="badge">
+    <div class="badge-dot"></div>
+    launching soon
+  </div>
+
+  <!-- Penguin -->
+  <div class="penguin-wrap">
+    <svg class="penguin-svg" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="100" cy="160" rx="62" ry="80" fill="#0f1f2b"/>
+      <!-- White belly -->
+      <ellipse cx="100" cy="168" rx="38" ry="58" fill="#d6f0f5"/>
+      <!-- Head -->
+      <ellipse cx="100" cy="82" rx="48" ry="46" fill="#0f1f2b"/>
+      <!-- White face -->
+      <ellipse cx="100" cy="90" rx="30" ry="28" fill="#d6f0f5"/>
+      <!-- Left eye -->
+      <circle cx="87" cy="80" r="8" fill="white"/>
+      <circle cx="89" cy="78" r="4.5" fill="#071822"/>
+      <circle cx="91" cy="76" r="1.5" fill="white"/>
+      <!-- Right eye -->
+      <circle cx="113" cy="80" r="8" fill="white"/>
+      <circle cx="115" cy="78" r="4.5" fill="#071822"/>
+      <circle cx="117" cy="76" r="1.5" fill="white"/>
+      <!-- Beak -->
+      <path d="M93 97 Q100 107 107 97 Q100 101 93 97Z" fill="#e8752a"/>
+      <path d="M93 97 Q100 101 107 97" stroke="#c05e20" stroke-width="1" fill="none"/>
+      <!-- Left wing -->
+      <path d="M38 130 Q18 155 30 195 Q42 215 55 200 Q48 165 56 140Z" fill="#0f1f2b"/>
+      <!-- Right wing -->
+      <path d="M162 130 Q182 155 170 195 Q158 215 145 200 Q152 165 144 140Z" fill="#0f1f2b"/>
+      <!-- Left foot -->
+      <ellipse cx="78" cy="238" rx="20" ry="9" fill="#e8752a" transform="rotate(-10 78 238)"/>
+      <!-- Right foot -->
+      <ellipse cx="122" cy="238" rx="20" ry="9" fill="#e8752a" transform="rotate(10 122 238)"/>
+      <!-- Scarf -->
+      <path d="M58 116 Q100 128 142 116 Q142 124 100 132 Q58 124 58 116Z" fill="#e8752a"/>
+      <path d="M130 119 Q136 138 128 150 Q122 150 126 138 Q130 126 130 119Z" fill="#e8752a"/>
+      <!-- Scarf stripes -->
+      <path d="M65 118 Q100 129 135 118" stroke="#c05e20" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+      <!-- Belly detail dots -->
+      <circle cx="100" cy="155" r="3" fill="rgba(26,143,160,0.3)"/>
+      <circle cx="92" cy="167" r="2" fill="rgba(26,143,160,0.2)"/>
+      <circle cx="108" cy="167" r="2" fill="rgba(26,143,160,0.2)"/>
+    </svg>
+    <div class="shadow-ellipse"></div>
+  </div>
+
+  <!-- Hero Title -->
+  <h1 class="hero-title">Pengu<em>.</em></h1>
+  <p class="hero-sub">Something wonderfully cold is waddling your way. We're putting the finishing touches on something you'll love.</p>
+
+  <!-- Countdown -->
+  <div class="countdown">
+    <div class="countdown-block">
+      <div class="countdown-num" id="days">00</div>
+      <div class="countdown-label">Days</div>
+    </div>
+    <div class="countdown-block">
+      <div class="countdown-num" id="hours">00</div>
+      <div class="countdown-label">Hours</div>
+    </div>
+    <div class="countdown-block">
+      <div class="countdown-num" id="mins">00</div>
+      <div class="countdown-label">Mins</div>
+    </div>
+    <div class="countdown-block">
+      <div class="countdown-num" id="secs">00</div>
+      <div class="countdown-label">Secs</div>
+    </div>
+  </div>
+
+  <!-- Email signup -->
+  <div class="form-wrap">
+    <input class="email-input" type="email" id="emailInput" placeholder="your@email.com" />
+    <button class="email-btn" onclick="handleSignup()">Notify me →</button>
+  </div>
+  <div class="success-msg" id="successMsg">🐧 You're on the list! We'll be in touch.</div>
+
+  <!-- Divider -->
+  <div class="divider-row">
+    <div class="divider-line"></div>
+    <div class="divider-text">what's coming</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Feature cards -->
+  <div class="features">
+    <div class="card">
+      <div class="card-icon">🧊</div>
+      <div class="card-title">Ice-cold speed</div>
+      <div class="card-desc">Built for performance from the ground up. Faster than a penguin on a glacier.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🐟</div>
+      <div class="card-title">Fresh content</div>
+      <div class="card-desc">Daily drops, curated picks, and ideas that surface exactly when you need them.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌊</div>
+      <div class="card-title">Fluid design</div>
+      <div class="card-desc">Every screen, every device — a seamless experience that feels totally natural.</div>
+    </div>
+  </div>
+
+  <!-- Penguin parade -->
+  <div class="parade-track">
+    <div class="parade" id="parade"></div>
+  </div>
+
+  <footer>
+    © 2026 Pengu — <span>crafted with 🐧 and ☕</span> — all rights reserved
+  </footer>
+
+</div>
+
+<script>
+  // ── Stars ──────────────────────────────────────────────
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --d:${(Math.random()*3+1.5).toFixed(1)}s;
+      --o:${(Math.random()*0.7+0.15).toFixed(2)};
+      animation-delay:${(Math.random()*4).toFixed(1)}s;
+      width:${Math.random()<0.15?3:2}px;
+      height:${Math.random()<0.15?3:2}px;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ── Parade ─────────────────────────────────────────────
+  const emojis = ['🐧','🐟','❄️','🐧','🧊','🐧','⭐','🐧','🐟','🐧'];
+  const parade = document.getElementById('parade');
+  const set = emojis.concat(emojis); // duplicate for seamless loop
+  set.concat(set).forEach(e => {
+    const span = document.createElement('span');
+    span.className = 'mini-penguin';
+    span.textContent = e;
+    parade.appendChild(span);
+  });
+
+  // ── Countdown ──────────────────────────────────────────
+  const launch = new Date();
+  launch.setDate(launch.getDate() + 42); // 42 days from now
+
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function tick() {
+    const diff = launch - Date.now();
+    if (diff <= 0) { document.querySelector('.countdown').innerHTML = '<div style="font-family:Fraunces,serif;font-size:2rem;color:var(--accent)">We\'re live! 🐧</div>'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('days').textContent  = pad(d);
+    document.getElementById('hours').textContent = pad(h);
+    document.getElementById('mins').textContent  = pad(m);
+    document.getElementById('secs').textContent  = pad(s);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ── Signup ─────────────────────────────────────────────
+  function handleSignup() {
+    const input = document.getElementById('emailInput');
+    const msg = document.getElementById('successMsg');
+    if (!input.value || !input.value.includes('@')) {
+      input.style.borderColor = '#e87070';
+      input.focus();
+      setTimeout(() => input.style.borderColor = '', 1500);
+      return;
+    }
+    input.disabled = true;
+    document.querySelector('.email-btn').disabled = true;
+    document.querySelector('.email-btn').textContent = '✓ Done!';
+    msg.classList.add('show');
+  }
+  document.getElementById('emailInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSignup();
+  });
+</script>
+</body>
+</html>
